@@ -1,89 +1,580 @@
-/* ===========================================
-   IMAGEN DE PORTADA
-   Reduce el SVG del encabezado y lo centra
-=========================================== */
+/* ==========================================================================
+   SITIO: COMER ANIMALES
+   Objetivo: mostrar el resumen del libro usando CSS Grid:
+   - grid-template-areas y grid-area: la portada y el orden de las secciones
+   - grid-column-start / grid-column-end: de qué línea a qué línea va a lo ancho
+   - grid-row-start / grid-row-end: de qué línea a qué línea va a lo alto
+   Mobile-first: en celular todo va en una columna; desde 700px cada punto
+   clave es una grilla de 6 columnas (líneas de la 1 a la 7).
+   ========================================================================== */
 
-header svg {
 
-    /* Ocupa todo el ancho disponible, pero nunca más de 600px */
-    width: 100%;
-    max-width: 600px;
-
-    /* Mantiene la proporción original de la imagen */
-    height: auto;
-
-    /* Como el SVG es inline, display:block permite centrarlo con margin auto */
-    display: block;
-    margin: 20px auto;
-
+/* --------------------------------------------------------------------------
+   VARIABLES DE COLOR
+   Verdes de la hoja de estilos del repositorio; blanco, rojo y rosa de la portada SVG.
+   -------------------------------------------------------------------------- */
+:root {
+    color-scheme: light;
+    --verde: #9CDE90;          /* fondo de la portada */
+    --verde-claro: #C2F0B7;    /* cuadros de contenido */
+    --verde-borde: #6FAE60;    /* bordes */
+    --verde-barra: #5E9E4F;    /* verde más oscuro */
+    --plato: #F6F6F6;          /* blanco del plato */
+    --rojo: #C23535;           /* carne */
+    --rosa: #FCD9D1;           /* grasa de la carne */
+    --rosa-borde: #F1BDB3;     /* borde de la grasa */
+    --tinta: #17300F;          /* texto: verde casi negro */
 }
 
-header {
-    text-align: center;
+
+/* --------------------------------------------------------------------------
+   REINICIO BÁSICO
+   Quita márgenes del navegador y hace que el padding no agrande las cajas.
+   min-width: 0 evita que un texto largo ensanche su columna.
+   -------------------------------------------------------------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
-/* ===========================================
-   COLOR DE FONDO
-   Usa el mismo verde de la imagen de portada
-=========================================== */
 
+/* --------------------------------------------------------------------------
+   TEXTO GENERAL
+   Patrick Hand para leer y Caveat para títulos y frases.
+   -------------------------------------------------------------------------- */
 body {
-
-    /* Verde idéntico al fondo del SVG */
-    background-color: #9CDE90;
-
-}
-
-/* ===========================================
-   TIPOGRAFÍAS
-   Letra tipo escrita a mano (Google Fonts)
-=========================================== */
-
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Patrick+Hand&display=swap');
-
-/* Texto general de la página con letra tipo lápiz */
-body {
-    font-family: 'Patrick Hand', cursive;
+    font-family: "Patrick Hand", cursive;
     font-size: 20px;
+    line-height: 1.45;
+    color: var(--tinta);
+    background-color: var(--verde);
 }
 
-/* Títulos con letra más inclinada, tipo cuaderno */
-h1, h2 {
-    font-family: 'Caveat', cursive;
+h1, h2, h3, .frase, .cifra, .plato {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    line-height: 1.05;
+    text-wrap: balance;        /* reparte el texto en renglones parejos */
+}
+
+a {
+    color: inherit;
+}
+
+a:focus-visible {
+    outline: 4px solid var(--rojo);
+    outline-offset: 3px;
+}
+
+
+/* --------------------------------------------------------------------------
+   PORTADA
+   En celular el área "imagen" va debajo del área "texto".
+   El fondo es el mismo verde del SVG, por eso la imagen no tiene orilla.
+   -------------------------------------------------------------------------- */
+.portada {
+    display: grid;
+    grid-template-areas:
+        "texto"
+        "imagen";
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px 24px;
+}
+
+.portada-texto {
+    grid-area: texto;
+}
+
+.portada-imagen {
+    grid-area: imagen;
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    height: auto;
+    margin: 0 auto;
 }
 
 h1 {
-    font-size: 48px;
+    font-size: clamp(72px, 11vw, 128px);
+    line-height: 0.9;
 }
 
-/* ===========================================
-   SECCIONES
-   Título, cuadro verde con el contenido y
-   una barra verde más oscura que separa cada sección
-=========================================== */
-
-/* Centra el contenido y limita su ancho para que sea cómodo de leer */
-main {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 20px;
+.autor {
+    font-size: 26px;
+    margin: 10px 0 16px;
 }
 
-/* Cuadro verde que contiene el texto de cada sección */
-.contenido {
-    background-color: #C2F0B7;
-    border: 3px solid #6FAE60;
+.boton {
+    display: inline-block;
+    padding: 10px 24px;
+    margin-top: 20px;
+    color: white;
+    background-color: var(--rojo);
     border-radius: 12px;
-    padding: 20px 25px;
+    text-decoration: none;
 }
 
-/* Barra más oscura que divide una sección de la siguiente
-   (no aparece después de la última sección) */
-section:not(:last-of-type)::after {
-    content: "";
+.boton:hover {
+    background-color: var(--tinta);
+}
+
+
+/* --------------------------------------------------------------------------
+   MENÚ
+   En celular los 5 enlaces van uno debajo de otro.
+   -------------------------------------------------------------------------- */
+nav {
+    padding: 24px 20px;
+    background-color: var(--verde-barra);
+}
+
+.menu {
+    display: grid;
+    gap: 12px;
+    max-width: 1160px;
+    margin: 0 auto;
+    list-style: none;
+}
+
+.menu a {
     display: block;
-    height: 18px;
-    margin: 35px 0;
-    background-color: #5E9E4F;
-    border-radius: 9px;
+    height: 100%;
+    padding: 12px 18px;
+    line-height: 1.25;
+    background-color: var(--plato);
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+.menu a:hover {
+    color: white;
+    background-color: var(--rojo);
+}
+
+.menu b {
+    display: block;
+    color: var(--rojo);
+}
+
+.menu a:hover b {
+    color: white;
+}
+
+
+/* --------------------------------------------------------------------------
+   GRILLA PRINCIPAL
+   Cada sección ocupa un área con nombre. Para cambiar el orden del libro
+   basta con mover los nombres dentro de grid-template-areas.
+   -------------------------------------------------------------------------- */
+.libro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "punto1"
+        "punto2"
+        "punto3"
+        "punto4"
+        "punto5";
+}
+
+.punto-1 {
+    grid-area: punto1;
+    background-color: var(--verde);
+}
+
+.punto-2 {
+    grid-area: punto2;
+    background-color: var(--rosa-borde);
+}
+
+.punto-3 {
+    grid-area: punto3;
+    color: white;
+    background-color: var(--rojo);
+}
+
+.punto-4 {
+    grid-area: punto4;
+    background-color: var(--verde-barra);
+}
+
+.punto-5 {
+    grid-area: punto5;
+    background-color: var(--plato);
+}
+
+.seccion {
+    padding: clamp(40px, 7vw, 80px) 20px;
+}
+
+
+/* --------------------------------------------------------------------------
+   GRILLA DE CADA SECCIÓN
+   En celular es de una sola columna y los cuadros siguen el orden del HTML.
+   -------------------------------------------------------------------------- */
+.grilla {
+    display: grid;
+    gap: 18px;
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+.titulo {
+    font-size: clamp(42px, 6vw, 66px);
+    margin-bottom: 12px;
+}
+
+.titulo small {
+    display: block;
+    font-family: "Patrick Hand", cursive;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 8px;
+}
+
+
+/* --------------------------------------------------------------------------
+   CUADROS DE CONTENIDO
+   Mismo cuadro redondeado del repositorio, con variantes de color.
+   -------------------------------------------------------------------------- */
+.cuadro {
+    display: grid;
+    align-content: center;     /* centra el texto a lo alto del cuadro */
+    gap: 14px;
+    padding: 22px 26px;
+    color: var(--tinta);
+    background-color: var(--plato);
+    border-radius: 12px;
+}
+
+.verde {
+    background-color: var(--verde-claro);
+    border: 3px solid var(--verde-borde);
+}
+
+.rosa {
+    background-color: var(--rosa);
+}
+
+.rojo {
+    color: white;
+    background-color: var(--rojo);
+}
+
+.frase {
+    font-size: 38px;
+}
+
+/* Emoji que acompaña a cada cuadro */
+.emoji {
+    font-size: 44px;
+    line-height: 1;
+}
+
+.cifra {
+    display: block;
+    font-size: clamp(76px, 11vw, 128px);
+    line-height: 0.95;
+}
+
+/* La pregunta de la introducción va más grande */
+.punto1-pregunta .frase {
+    font-size: clamp(44px, 6vw, 64px);
+}
+
+.rosa .cifra {
+    color: var(--rojo);
+}
+
+
+/* --------------------------------------------------------------------------
+   LECCIONES
+   El número va dentro de un plato, como el de la portada:
+   un círculo blanco con otro círculo (outline) por dentro.
+   -------------------------------------------------------------------------- */
+h3 {
+    font-size: 40px;
+    margin-top: 20px;
+}
+
+.leccion {
+    text-align: center;
+}
+
+.plato {
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 14px;
+    font-size: 72px;
+    color: var(--rojo);
+    background-color: var(--plato);
+    border-radius: 50%;
+    outline: 3px solid #E4E4E4;
+    outline-offset: -22px;
+    box-shadow: 6px 6px 0 #8CC47C;    /* sombra del plato en el SVG */
+}
+
+
+/* --------------------------------------------------------------------------
+   PIE DE PÁGINA
+   -------------------------------------------------------------------------- */
+.pie {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.pie h2 {
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+
+/* ==========================================================================
+   TABLET Y ESCRITORIO (desde 700px)
+   Aquí se usan las líneas de la grilla. Con 6 columnas hay 7 líneas:
+
+   1     2     3     4     5     6     7
+   |  1  |  2  |  3  |  4  |  5  |  6  |
+
+   El elemento empieza en la línea "start" y termina ANTES de la línea "end".
+   Ejemplo: start 1 y end 4 ocupa las columnas 1, 2 y 3.
+   ========================================================================== */
+@media (min-width: 700px) {
+
+    .menu,
+    .grilla {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    /* El título de cada sección ocupa toda la primera fila */
+    .titulo {
+        grid-column-start: 1;
+        grid-column-end: 7;
+        grid-row-start: 1;
+        grid-row-end: 2;
+    }
+
+
+    /* ----------------------------------------------------------------------
+       MENÚ: tres enlaces arriba y dos abajo
+       ---------------------------------------------------------------------- */
+    .menu-1 { grid-column-start: 1; grid-column-end: 3; }
+    .menu-2 { grid-column-start: 3; grid-column-end: 5; }
+    .menu-3 { grid-column-start: 5; grid-column-end: 7; }
+    .menu-4 { grid-column-start: 1; grid-column-end: 5; }
+    .menu-5 { grid-column-start: 5; grid-column-end: 7; }
+
+
+    /* ----------------------------------------------------------------------
+       PUNTO CLAVE 1: INTRODUCCIÓN
+       La pregunta ocupa dos filas; a su derecha van las razones y la
+       advertencia. Debajo, las 3 lecciones de 2 columnas cada una.
+       ---------------------------------------------------------------------- */
+    .punto1-pregunta {
+        grid-column-start: 1;
+        grid-column-end: 4;
+        grid-row-start: 2;
+        grid-row-end: 4;
+    }
+
+    .punto1-razones {
+        grid-column-start: 4;
+        grid-column-end: 7;
+        grid-row-start: 2;
+        grid-row-end: 3;
+    }
+
+    .punto1-advertencia {
+        grid-column-start: 4;
+        grid-column-end: 7;
+        grid-row-start: 3;
+        grid-row-end: 4;
+    }
+
+    .punto1-subtitulo {
+        grid-column-start: 1;
+        grid-column-end: 7;
+        grid-row-start: 4;
+        grid-row-end: 5;
+    }
+
+    .leccion-1 {
+        grid-column-start: 1;
+        grid-column-end: 3;
+        grid-row-start: 5;
+        grid-row-end: 6;
+    }
+
+    .leccion-2 {
+        grid-column-start: 3;
+        grid-column-end: 5;
+        grid-row-start: 5;
+        grid-row-end: 6;
+    }
+
+    .leccion-3 {
+        grid-column-start: 5;
+        grid-column-end: 7;
+        grid-row-start: 5;
+        grid-row-end: 6;
+    }
+
+    .punto1-cierre {
+        grid-column-start: 1;
+        grid-column-end: 7;
+        grid-row-start: 6;
+        grid-row-end: 7;
+    }
+
+
+    /* ----------------------------------------------------------------------
+       PUNTO CLAVE 2
+       El cuadro de los cuentos infantiles ocupa dos filas a la derecha.
+       ---------------------------------------------------------------------- */
+    .punto2-consumidores {
+        grid-column-start: 1;
+        grid-column-end: 4;
+        grid-row-start: 2;
+        grid-row-end: 3;
+    }
+
+    .punto2-cuentos {
+        grid-column-start: 4;
+        grid-column-end: 7;
+        grid-row-start: 2;
+        grid-row-end: 4;
+    }
+
+    .punto2-eficiencia {
+        grid-column-start: 1;
+        grid-column-end: 4;
+        grid-row-start: 3;
+        grid-row-end: 4;
+    }
+
+    .punto2-rentable {
+        grid-column-start: 1;
+        grid-column-end: 7;
+        grid-row-start: 4;
+        grid-row-end: 5;
+    }
+
+
+    /* ----------------------------------------------------------------------
+       PUNTO CLAVE 3
+       Cuadros alternados: angosto y ancho arriba, ancho y angosto abajo.
+       ---------------------------------------------------------------------- */
+    .punto3-salud {
+        grid-column-start: 1;
+        grid-column-end: 3;
+        grid-row-start: 2;
+        grid-row-end: 3;
+    }
+
+    .punto3-granjas {
+        grid-column-start: 3;
+        grid-column-end: 7;
+        grid-row-start: 2;
+        grid-row-end: 3;
+    }
+
+    .punto3-antibioticos {
+        grid-column-start: 1;
+        grid-column-end: 5;
+        grid-row-start: 3;
+        grid-row-end: 4;
+    }
+
+    .punto3-pandemia {
+        grid-column-start: 5;
+        grid-column-end: 7;
+        grid-row-start: 3;
+        grid-row-end: 4;
+    }
+
+
+    /* ----------------------------------------------------------------------
+       PUNTO CLAVE 4
+       Las dos cifras del libro (40% y 160 veces) tienen los cuadros grandes.
+       ---------------------------------------------------------------------- */
+    .punto4-clima {
+        grid-column-start: 1;
+        grid-column-end: 4;
+        grid-row-start: 2;
+        grid-row-end: 3;
+    }
+
+    .punto4-emisiones {
+        grid-column-start: 4;
+        grid-column-end: 7;
+        grid-row-start: 2;
+        grid-row-end: 4;
+    }
+
+    .punto4-amenazas {
+        grid-column-start: 1;
+        grid-column-end: 4;
+        grid-row-start: 3;
+        grid-row-end: 4;
+    }
+
+    .punto4-heces {
+        grid-column-start: 1;
+        grid-column-end: 3;
+        grid-row-start: 4;
+        grid-row-end: 5;
+    }
+
+    .punto4-toxicos {
+        grid-column-start: 3;
+        grid-column-end: 7;
+        grid-row-start: 4;
+        grid-row-end: 5;
+    }
+
+
+    /* ----------------------------------------------------------------------
+       PUNTO CLAVE 5: CONCLUSIÓN
+       Aquí se usa grid-area como atajo de las 4 propiedades anteriores:
+       grid-area: row-start / column-start / row-end / column-end;
+       ---------------------------------------------------------------------- */
+    .punto5-lectura     { grid-area: 2 / 1 / 4 / 3; }
+    .punto5-fabula      { grid-area: 2 / 3 / 3 / 7; }
+    .punto5-podcast     { grid-area: 3 / 3 / 4 / 7; }
+    .punto5-hamburguesa { grid-area: 4 / 1 / 5 / 7; }
+
+
+    /* Pie de página: texto a la izquierda y botón a la derecha */
+    .pie {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 40px;
+    }
+}
+
+
+/* --------------------------------------------------------------------------
+   PORTADA EN ESCRITORIO (desde 900px)
+   Las dos áreas pasan a estar en la misma fila.
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+    .portada {
+        grid-template-columns: 2fr 3fr;
+        grid-template-areas: "texto imagen";
+        gap: 24px;
+    }
+
+    .portada-imagen {
+        max-width: none;
+    }
 }
